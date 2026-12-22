@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>守心如灯 Keep Your Light</title>
 <meta name="claude:search" content="守心如灯, Keep Your Light, by Chloe C. A small action game about a heroine made entirely of shadow whose feelings show as a coloured glow, particles and body language. You strike away shadow creatures that drain her light, rest to restore it, share light with lost friends, and shout NO to break free, fighting toward dawn. Side-view arena brawler with touch controls, glowing silhouette art on a night sky that brightens to sunrise.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +13,12 @@
 html,body{margin:0;height:100%;background:#07050d;color:var(--ink);overflow:hidden;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 60%,rgba(20,10,30,.35),rgba(5,3,10,.82));z-index:5}
-.ov.on{display:flex}
+.ov.on{display:flex;animation:ovIn .32s cubic-bezier(.2,.8,.2,1) both}
+.ov.on .box{animation:boxIn .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}@keyframes boxIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+button{transition:transform .12s ease,filter .12s ease}button:active{transform:scale(.96);filter:brightness(1.1)}
+body:not(.touch) .touch-only,body.touch .key-only{display:none!important}
+.box{padding-bottom:max(0px,env(safe-area-inset-bottom))}
 .ov{overflow-y:auto}.box{margin:auto}
 .box{max-width:520px}
 h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0 0 10px;letter-spacing:.01em}
@@ -27,7 +32,7 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,2
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #top{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:4;display:none;gap:8px}
 #top.on{display:flex}
-#top button{min-height:44px;min-width:44px;padding:0 12px;margin:0;background:rgba(255,240,220,.08);color:var(--ink);border:1px solid rgba(255,240,220,.2);box-shadow:none;font-size:14px}
+#top button{min-height:48px;min-width:48px;padding:0;display:grid;place-items:center;margin:0;background:rgba(255,240,220,.08);color:var(--ink);border:1px solid rgba(255,240,220,.2);box-shadow:none;font-size:14px}
 .zh{font-family:"Ma Shan Zheng","Kaiti SC","STKaiti",serif;font-size:clamp(30px,6vw,44px);color:#ffd9a0;margin:0 0 2px;line-height:1.1;text-shadow:0 0 22px rgba(255,150,80,.6)}
 .sig{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 14px;animation:sig 2.4s ease-out both}
 .sig .sm{font-size:22px}.sig .bless{font-size:26px;color:#ffe6c4}
@@ -42,20 +47,32 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <body>
 <canvas id="c" aria-label="Game"></canvas>
 
-<div id="top"><button id="bSnd" aria-label="Sound">sound on</button><button id="bPause" aria-label="Pause">pause</button></div>
+<div id="top">
+<button id="bFull" aria-label="Full screen" title="Full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<button id="bSnd" aria-label="Sound" aria-pressed="true" title="Sound"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6" style="display:none"/></svg></button>
+<button id="bPause" aria-label="Pause" title="Pause"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></button>
+</div>
 
 <div class="ov on" id="oTitle"><div class="box">
   <p class="zh">守心如灯</p>
   <h1>Keep Your Light 🏮</h1>
   <p class="it">She is made of shadow. Her light is hers to keep.</p>
   <p>Shadow creatures drift toward anything warm. Strike them away, rest when you need to, and when you have had enough, tell them <b>no</b>.</p>
-  <div class="keys">
-    <span><b>Left thumb</b></span><span>drag anywhere to move</span>
+  <div class="keys touch-only">
+    <span><b>Left thumb</b></span><span>drag to move, flick up to jump</span>
     <span><b>Strike</b></span><span>tap fast for a 3-hit combo</span>
     <span><b>Rest</b></span><span>hold to restore light</span>
     <span><b>NO</b></span><span>when your boundary is full</span>
   </div>
-  <p class="small">Keyboard: A/D or arrows move, W or space jump, J strike, K dash, L no, hold S rest.<br>On a phone, hold it sideways.</p>
+  <div class="keys key-only">
+    <span><b>A / D</b></span><span>move (or arrow keys)</span>
+    <span><b>W / space</b></span><span>jump, twice for a double jump</span>
+    <span><b>J</b></span><span>strike, tap fast for a combo</span>
+    <span><b>K</b></span><span>dash through danger</span>
+    <span><b>hold S</b></span><span>rest to restore light</span>
+    <span><b>L</b></span><span>say NO when your boundary is full</span>
+  </div>
+  <p class="small touch-only">Hold your phone sideways. Tap the corner button for full screen.</p>
   <button id="bStart">Begin</button><button id="bCont" class="ghost" style="display:none">Continue</button>
 </div></div>
 
@@ -85,6 +102,8 @@ const cv=document.getElementById('c'),cx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const TAU=Math.PI*2;
+const RM=matchMedia('(prefers-reduced-motion: reduce)');let RMK=RM.matches?.3:1;RM.addEventListener?.('change',()=>RMK=RM.matches?.3:1);
+function buzz(ms){try{if(!RM.matches&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 let W=0,H=0,DPR=1,S=1,VW=0,VH=0,GY=0,K=1;
 const ARENA=1500;
 const oc=document.createElement('canvas'),ox=oc.getContext('2d');
@@ -101,12 +120,13 @@ let BR=36;
 
 function layout(){
   BR=clamp(Math.min(W,H)*0.085,28,46);
-  const r=BR,b=btns;
+  const r=BR,b=btns,ir=Math.max(SA.right||0,8)-8,ib=Math.max(SA.bottom||0,6)-6;
   b.strike.x=W-r*2.0;b.strike.y=H-r*2.0;b.strike.r=r*1.35;
   b.jump.x=W-r*4.5;b.jump.y=H-r*1.25;b.jump.r=r;
   b.dash.x=W-r*1.35;b.dash.y=H-r*4.55;b.dash.r=r*.88;
   b.no.x=W-r*3.85;b.no.y=H-r*3.85;b.no.r=r*.95;
   b.rest.x=W-r*6.8;b.rest.y=H-r*1.15;b.rest.r=r*.85;
+  for(const k in b){b[k].x-=ir;b[k].y-=ib}
 }
 function resize(){
   DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
@@ -252,7 +272,7 @@ function updEmo(dt){
 function hurt(d,dir){
   if(p.inv>0||p.state==='down'||G.mode!=='play')return;
   p.light-=d;p.inv=.9;p.vx=dir*280;p.vy=-280;p.ground=false;p.state='hurt';p.hurtT=.3;p.sinceHurt=0;
-  emo.anger=Math.min(1,emo.anger+.4);G.shake+=9;G.stop=.07;SFX.hurt();
+  emo.anger=Math.min(1,emo.anger+.4);G.shake+=9;G.stop=.07;SFX.hurt();buzz(60);
   const c=aura();for(let i=0;i<14;i++)part({x:p.x,y:p.y-70,vx:rnd(-160,160),vy:rnd(-240,-40),life:.9,max:.9,size:rnd(2,4),col:c,grav:400});
   ftext(p.x,p.y-140,'-'+d,[255,120,110],18,.9);
   if(p.light<=0)goDown();
@@ -260,7 +280,7 @@ function hurt(d,dir){
 function goDown(){p.light=0;p.state='down';p.vx=0;G.mode='downing';G.downT=0;}
 function sayNo(){
   if(p.bound<100||p.state==='down')return false;
-  p.bound=0;p.state='no';p.noT=.7;p.inv=Math.max(p.inv,.9);G.said++;G.stop=.12;G.shake+=18;SFX.no();
+  p.bound=0;p.state='no';p.noT=.7;p.inv=Math.max(p.inv,.9);G.said++;G.stop=.12;G.shake+=18;SFX.no();buzz([30,40,90]);
   emo.anger=Math.max(0,emo.anger-.5);emo.joy=1;emo.strain=0;emo.calm=Math.min(1,emo.calm+.4);
   G.fx.push({k:'ring',x:p.x,y:p.y-60,t:0,max:.9,r:480});G.bigText={t:0,s:'NO.'};
   for(const e of G.enemies){const dx=e.x-p.x,dy=e.y-(p.y-60),d=Math.hypot(dx,dy);
@@ -283,7 +303,7 @@ function strike(){
     const rel=(e.x-p.x)*p.face,dy=e.y-(p.y-60);
     if(rel>-22-e.r*.4&&rel<range+e.r*.7&&Math.abs(dy)<70+e.r){damage(e,1+(big?1:0)+(angry?1:0),p.face);hit=true}}
   for(const l of G.lights){if(l.fake&&!l.gone){const rel=(l.x-p.x)*p.face;if(rel>-20&&rel<range+10&&Math.abs(l.y-(p.y-60))<80){revealFake(l);hit=true}}}
-  if(hit){G.stop=big?.09:.05;G.shake+=big?7:3.5;SFX.hit(big);if(big)hint('combo','That third hit lands hardest. Keep the rhythm.')}
+  if(hit){G.stop=big?.09:.05;G.shake+=big?7:3.5;SFX.hit(big);buzz(big?25:12);if(big)hint('combo','That third hit lands hardest. Keep the rhythm.')}
 }
 function damage(e,d,dir,silent){
   e.hp-=d;e.flash=.13;e.vx+=dir*(e.type==='wisp'?320:220)*e.kb;if(e.type!=='boss'&&e.type!=='heavy')e.vy-=90;
@@ -345,7 +365,7 @@ function update(dt){
   if(G.hint){G.hint.t-=dt;if(G.hint.t<=0)G.hint=null}
   if(G.banner){G.banner.t+=dt;if(G.banner.t>3.6)G.banner=null}
   if(G.stop>0){G.stop-=dt;updParts(dt*.15);return}
-  G.shake*=Math.pow(.0009,dt);
+  G.shake*=Math.pow(.0009,dt);if(RMK<1)G.shake=Math.min(G.shake,4);
   const play=G.mode==='play';
   // input
   let ax=(keys.R?1:0)-(keys.L?1:0)+joy.ax;ax=clamp(ax,-1,1);
@@ -710,14 +730,14 @@ function drawHUD(){
   if(boss){const w=Math.min(420,W*.6),x=(W-w)/2,y=nar?sy+124:sy+30;cx.font='italic 16px "Cormorant Garamond",Georgia,serif';cx.fillStyle='rgba(220,200,255,.9)';cx.textAlign='center';cx.fillText('The Weight',W/2,y+4);
     rr(x,y+10,w,6,3);cx.fillStyle='rgba(255,255,255,.08)';cx.fill();rr(x,y+10,w*Math.max(0,boss.hp/boss.max),6,3);cx.fillStyle='#a77cff';cx.fill()}
   // chapter
-  cx.textAlign='right';cx.font='700 12px "Nunito Sans",sans-serif';cx.fillStyle='rgba(255,235,210,.55)';cx.fillText((G.wave+1)+' / '+WAVES.length,W-Math.max(14,env('right')),sy+70);
+  cx.textAlign='right';cx.font='700 12px "Nunito Sans",sans-serif';cx.fillStyle='rgba(255,235,210,.85)';cx.fillText('chapter '+(G.wave+1)+' of '+WAVES.length,W-Math.max(14,env('right')),sy+70);
   // banner
   if(G.banner){const b=G.banner,a=Math.min(1,b.t*2,(3.6-b.t)*1.5);cx.textAlign='center';cx.globalAlpha=clamp(a,0,1);
     const y=H*.3;if(b.a){cx.font='700 13px "Nunito Sans",sans-serif';cx.fillStyle='rgba(255,226,180,.85)';cx.fillText(b.a,W/2,y-36)}
     cx.font=`600 ${Math.min(46,W*.08)}px "Cormorant Garamond",Georgia,serif`;cx.fillStyle='#fff3df';cx.shadowColor='rgba(255,190,100,.6)';cx.shadowBlur=20;cx.fillText(b.b,W/2,y);cx.shadowBlur=0;
     if(b.c){cx.font='italic 19px "Cormorant Garamond",Georgia,serif';cx.fillStyle='rgba(255,236,214,.9)';wrap(b.c,W/2,y+30,Math.min(460,W*.86),22)}cx.globalAlpha=1}
   // big NO
-  if(G.bigText){const t=G.bigText.t,a=clamp(Math.min(t*8,(1.4-t)*1.6),0,1),sc=1+(1-Math.min(1,t*4))*.6;cx.save();cx.globalAlpha=a;cx.translate(W/2,H*.42);cx.scale(sc,sc);
+  if(G.bigText){const t=G.bigText.t,a=clamp(Math.min(t*8,(1.4-t)*1.6),0,1),sc=1+(1-Math.min(1,t*4))*.6*RMK;cx.save();cx.globalAlpha=a;cx.translate(W/2,H*.42);cx.scale(sc,sc);
     cx.font=`700 ${Math.min(150,W*.22)}px "Cormorant Garamond",Georgia,serif`;cx.textAlign='center';cx.textBaseline='middle';cx.shadowColor=`rgba(${aura()},1)`;cx.shadowBlur=40;cx.fillStyle='#fffaf0';cx.fillText('NO.',0,0);cx.restore()}
   // hint
   if(G.hint&&G.mode==='play'){const a=Math.min(1,G.hint.t*2,(6-G.hint.t)*3);cx.globalAlpha=clamp(a,0,1);cx.font='15px "Nunito Sans",sans-serif';cx.textAlign='center';cx.fillStyle='#f3e6d6';
@@ -728,15 +748,27 @@ function drawHUD(){
 function wrap(s,x,y,mw,lh){const w=s.split(' ');let line='',yy=y;for(const t of w){const test=line?line+' '+t:t;if(cx.measureText(test).width>mw&&line){cx.fillText(line,x,yy);line=t;yy+=lh}else line=test}cx.fillText(line,x,yy)}
 const SA={};function env(side){return SA[side]||0}
 function readSA(){const d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(d);const c=getComputedStyle(d);SA.top=parseFloat(c.paddingTop)||0;SA.right=parseFloat(c.paddingRight)||0;SA.left=parseFloat(c.paddingLeft)||0;SA.bottom=parseFloat(c.paddingBottom)||0;d.remove()}
+function glyph(k,x,y,r){const u=r*.3;cx.lineWidth=Math.max(2,r*.07);cx.lineCap='round';cx.lineJoin='round';cx.beginPath();
+  if(k==='strike'){cx.arc(x-u*.6,y+u*.6,u*1.6,-1.35,-.05);cx.stroke();cx.beginPath();cx.moveTo(x+u*.95,y+u*.2);cx.lineTo(x+u*1.05,y+u*.9);cx.lineTo(x+u*.35,y+u*.8);cx.stroke()}
+  else if(k==='jump'){cx.moveTo(x-u*.9,y+u*.5);cx.lineTo(x,y-u*.5);cx.lineTo(x+u*.9,y+u*.5);cx.stroke()}
+  else if(k==='dash'){for(const o of[-.55,.45]){cx.moveTo(x+o*u-u*.4,y-u*.7);cx.lineTo(x+o*u+u*.35,y);cx.lineTo(x+o*u-u*.4,y+u*.7)}cx.stroke()}
+  else if(k==='rest'){const R1=u*.95;cx.arc(x,y,R1,.9,TAU-.9+0.0001,false);cx.arc(x+u*.55,y-u*.1,R1*.8,TAU-1.35,1.35,true);cx.closePath();cx.fill()}
+  else if(k==='no'){cx.font=`700 ${r*.62}px "Cormorant Garamond",Georgia,serif`;cx.fillText('NO',x,y+1)}}
 function drawControls(){
   const c=aura();
   for(const k in btns){const b=btns[k];let on=b.down,fill=.07,stroke=.28;
     if(k==='no'){const r=p.bound/100;cx.beginPath();cx.arc(b.x,b.y,b.r+4,-Math.PI/2,-Math.PI/2+TAU*r);cx.strokeStyle=r>=1?'rgba(255,255,255,.9)':'rgba(200,170,255,.6)';cx.lineWidth=3;cx.stroke();
       if(r>=1){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=.5+.3*Math.sin(G.time*7);const s=b.r*2.2;cx.drawImage(glow(c),b.x-s,b.y-s,s*2,s*2);cx.restore();fill=.2;stroke=.8}}
     if(k==='rest'&&p.light<35){fill=.12+.08*Math.sin(G.time*5);stroke=.6}
-    cx.beginPath();cx.arc(b.x,b.y,b.r,0,TAU);cx.fillStyle=on?`rgba(${c},.35)`:`rgba(255,240,225,${fill})`;cx.fill();cx.strokeStyle=`rgba(255,240,225,${stroke})`;cx.lineWidth=1.5;cx.stroke();
-    cx.fillStyle='rgba(255,244,230,.92)';cx.textAlign='center';cx.textBaseline='middle';
-    cx.font=k==='no'?`700 ${b.r*.62}px "Cormorant Garamond",Georgia,serif`:`700 ${Math.max(12,b.r*.34)}px "Nunito Sans",sans-serif`;cx.fillText(b.l,b.x,b.y+1);cx.textBaseline='alphabetic'}
+    if(k==='strike'&&p.strikeCD>0){stroke=.5}
+    if(k==='dash'&&p.dashCD>0){fill=.03;stroke=.15}
+    const R=b.r*(on?.92:1);
+    cx.beginPath();cx.arc(b.x,b.y,R,0,TAU);cx.fillStyle=on?`rgba(${c},.4)`:`rgba(20,12,30,.35)`;cx.fill();
+    cx.beginPath();cx.arc(b.x,b.y,R,0,TAU);cx.fillStyle=on?'rgba(0,0,0,0)':`rgba(255,240,225,${fill})`;cx.fill();cx.strokeStyle=`rgba(255,240,225,${Math.min(1,stroke+.12)})`;cx.lineWidth=on?2.5:1.5;cx.stroke();
+    cx.fillStyle='rgba(255,244,230,.95)';cx.strokeStyle='rgba(255,244,230,.95)';cx.textAlign='center';cx.textBaseline='middle';
+    glyph(k,b.x,b.y-(k==='no'?0:R*.12),R);
+    if(k!=='no'){cx.font=`700 ${Math.max(11,R*.24)}px "Nunito Sans",sans-serif`;cx.fillText(b.l,b.x,b.y+R*.5)}
+    cx.textBaseline='alphabetic'}
   if(joy.id!==null){cx.beginPath();cx.arc(joy.ox,joy.oy,BR*1.3,0,TAU);cx.strokeStyle='rgba(255,240,225,.25)';cx.lineWidth=1.5;cx.stroke();
     cx.beginPath();cx.arc(joy.ox+joy.ax*BR*.9,clamp(joy.y,joy.oy-BR*1.3,joy.oy+BR*1.3),BR*.55,0,TAU);cx.fillStyle=`rgba(${c},.35)`;cx.fill()}
   else if(G.time<20){cx.globalAlpha=.5*clamp((20-G.time)/4,0,1);cx.beginPath();cx.arc(BR*2.6,H-BR*2.4,BR*1.3,0,TAU);cx.strokeStyle='rgba(255,240,225,.35)';cx.lineWidth=1.5;cx.stroke();
@@ -769,7 +801,8 @@ function render(){
 }
 
 /* ---------- screens ---------- */
-function show(id,on){$(id).classList.toggle('on',on)}
+function show(id,on){const o=$(id);o.classList.toggle('on',on);if(on){const b=o.querySelector('button');if(b)setTimeout(()=>b.focus({preventScroll:true}),50)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.mode==='play')togglePause()});
 function showDown(){$('downMsg').textContent=["Even the brightest light needs rest.","You gave a lot. That's allowed to be tiring.","Rest is not giving up."][Math.random()*3|0];show('oDown',true);$('top').classList.remove('on')}
 function showEnd(){G.mode='end';$('endStats').textContent=`You cleared ${G.kills} shadows, made ${G.saved} ${G.saved===1?'friend':'friends'}, and said no ${G.said} ${G.said===1?'time':'times'}.`;show('oEnd',true);$('top').classList.remove('on')}
 function begin(wave,allies){for(const id of['oTitle','oDown','oEnd','oPause'])show(id,false);ensureAudio();newGame(wave,allies);$('top').classList.add('on')}
@@ -781,7 +814,10 @@ $('bAgain').onclick=()=>begin(0,0);
 $('bResume').onclick=togglePause;
 $('bRestart').onclick=()=>begin(0,0);
 $('bPause').onclick=togglePause;
-$('bSnd').onclick=()=>{muted=!muted;ensureAudio();if(MG)MG.gain.value=muted?0:.7;$('bSnd').textContent=muted?'sound off':'sound on'};
+$('bSnd').onclick=()=>{muted=!muted;ensureAudio();if(MG)MG.gain.value=muted?0:.7;const b=$('bSnd');b.setAttribute('aria-pressed',String(!muted));b.querySelector('.w').style.display=muted?'none':'';b.querySelector('.x').style.display=muted?'':'none'};
+$('bFull').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else{await document.documentElement.requestFullscreen({navigationUI:'hide'});try{await screen.orientation.lock('landscape')}catch(e){}}}catch(e){$('bFull').style.display='none'}};
+if(!document.documentElement.requestFullscreen)$('bFull').style.display='none';
+function markTouch(){document.body.classList.toggle('touch',touchMode)}markTouch();addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&!touchMode){touchMode=true}markTouch()},true);
 
 /* ---------- loop ---------- */
 let last=performance.now();
